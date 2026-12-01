@@ -593,7 +593,7 @@ export function WardCompanionContent() {
                 <div className={cx('heroHead')}>
                   <MoodFace mood="happy" size={wide ? 160 : 88} />
                   <div>
-                    <span className={cx('heroLabel')}>AI</span>
+                    <span className={cx('heroLabel')}>AI 기분 체크</span>
                     <h2 id="companion-test-title" className={cx('heroTitle')}>AI 기분 체크</h2>
                   </div>
                 </div>
