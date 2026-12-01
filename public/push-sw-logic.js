@@ -7,6 +7,7 @@
   const KIND_BY_TYPE = {
     WARD_SOS: 'sos',
     ANOMALY_DETECTED: 'anomaly',
+    ANOMALY_DETECTED_SELF: 'anomaly', // 피보호자 본인용 - 알림함 목록의 종류(푸시 data type은 ANOMALY_DETECTED)
     ANOMALY_REVIEW_REQUIRED: 'anomaly',
     ANOMALY_REVIEW_SUMMARY: 'anomaly',
     ANOMALY_REVIEW_CONFLICTED: 'anomaly',
@@ -60,7 +61,7 @@
       '기분 변화 안내',
       `걱정·우울한 기분이 ${data && data.days ? `${data.days}일째` : '며칠째'} 이어지고 있어요.`,
     ],
-    COMPANION_PROMPT: () => ['안부 말벗', '안부 인사 시간이에요. 오늘 이야기를 들려주세요.'],
+    COMPANION_PROMPT: () => ['질문이 도착했습니다', '안부 인사 시간이에요. 오늘 이야기를 들려주세요.'],
   };
 
   const ANOMALY_ICON = { FIRE: 'fire', FALL: 'fall', WEAPON: 'weapon' };

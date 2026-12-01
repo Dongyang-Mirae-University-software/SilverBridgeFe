@@ -148,14 +148,14 @@ describe('종 알림함 (Chrome)', () => {
     await expect.element(page.getByRole('dialog', { name: '알림' })).toBeVisible();
   });
 
-  it('고를 수 있는 종류는 역할마다 받는 것만 - 피보호자는 약 드실 시간·안부 말벗 시간 등', async () => {
+  it('고를 수 있는 종류는 역할마다 받는 것만 - 피보호자는 약 드실 시간·AI 기분 체크 시간 등', async () => {
     await renderInbox('WARD');
     await page.getByRole('button', { name: /^알림/ }).click();
     await page.getByRole('button', { name: '알림 종류: 전체' }).click();
     const labels = page.getByRole('option').elements().map(o => o.textContent);
     expect(labels[0]).toBe('전체');
     expect(labels).toContain('약 드실 시간');
-    expect(labels).toContain('안부 말벗 시간');
+    expect(labels).toContain('AI 기분 체크 시간');
     expect(labels).not.toContain('긴급 SOS');
   });
 

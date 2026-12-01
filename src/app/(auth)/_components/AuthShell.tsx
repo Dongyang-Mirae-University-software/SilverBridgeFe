@@ -59,7 +59,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
             <div className={cx('features')}>
               <Feature icon="camera" label="AI 이상 감지" />
               <Feature icon="hospital" label="AI 의료 챗봇" />
-              <Feature icon="messageCircle" label="AI 안부 말벗" />
+              <Feature icon="messageCircle" label="AI 기분 체크" />
               <Feature icon="heart" label="AI 정서 분석" />
             </div>
           </div>

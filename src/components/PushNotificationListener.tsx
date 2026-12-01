@@ -212,6 +212,10 @@ function getNotificationDedupeKey(data?: MessagePayload['data']) {
   if (data.incidentId) return `${data.type}:incident:${data.incidentId}`;
   if (data.summaryDate) return `${data.type}:summary:${data.summaryDate}`;
   if (data.wardId && data.doseDate) return `${data.type}:ward:${data.wardId}:${data.doseDate}`;
+  // 말벗 질문 안내의 data는 type·slot(·test)뿐 - 서비스워커 getTag와 같은 규칙으로 시간대마다 하나로 본다
+  if (data.type === 'COMPANION_PROMPT' && data.slot) {
+    return data.test === 'true' ? `${data.type}:test:${data.slot}` : `${data.type}:${data.slot}`;
+  }
   return null;
 }
 
@@ -398,15 +402,6 @@ export default function PushNotificationListener() {
 
   const addToast = useCallback(
     (toast: PushToast) => {
-      // 안부 말벗 질문 도착은 소리(음성)로도 알린다 - 어르신 대상. 실패해도 토스트엔 영향 없음.
-      if (toast.data?.type === 'COMPANION_PROMPT') {
-        try {
-          const slot = (toast.data?.slot || '').replace(':', '');
-          const src = slot ? '/q-' + slot + '.wav' : '/question-arrived.wav';
-          const audio = new Audio(src + '?t=' + Date.now());
-          audio.play().catch(() => {});
-        } catch {}
-      }
       const dedupeKey = getNotificationDedupeKey(toast.data);
 
       if (dedupeKey) {
@@ -419,6 +414,17 @@ export default function PushNotificationListener() {
         handledNotificationKeysRef.current.forEach((timestamp, key) => {
           if (now - timestamp > NOTIFICATION_DEDUPE_LIFETIME_MS) handledNotificationKeysRef.current.delete(key);
         });
+      }
+
+      // 말벗 질문 도착은 소리(음성)로도 알린다 - 어르신 대상. 실패해도 토스트엔 영향 없음.
+      // 중복 알림을 거른 뒤에 울린다 - 같은 기기에 FCM 토큰이 둘이면 같은 안내가 두 번 와 소리가 겹쳤다(점검 D M-12)
+      if (toast.data?.type === 'COMPANION_PROMPT') {
+        try {
+          const slot = (toast.data?.slot || '').replace(':', '');
+          const src = slot ? '/q-' + slot + '.wav' : '/question-arrived.wav';
+          const audio = new Audio(src + '?t=' + Date.now());
+          audio.play().catch(() => {});
+        } catch {}
       }
 
       // 화면에는 3개만 보이지만, 넘친 연결 요청은 버리지 않고 남겨 'N건 더 있어요'로 알린다(QA CONN-A12)

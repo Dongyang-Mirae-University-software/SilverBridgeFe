@@ -6,6 +6,8 @@ type PushData = Record<string, string | undefined> | undefined;
 const KIND_BY_TYPE: Record<string, PushKind> = {
   WARD_SOS: 'sos',
   ANOMALY_DETECTED: 'anomaly',
+  // 피보호자 본인이 받은 이상감지 - 푸시 data의 type은 ANOMALY_DETECTED지만 알림함 목록은 이 종류로 온다(점검 D)
+  ANOMALY_DETECTED_SELF: 'anomaly',
   ANOMALY_REVIEW_REQUIRED: 'anomaly',
   ANOMALY_REVIEW_SUMMARY: 'anomaly',
   ANOMALY_REVIEW_CONFLICTED: 'anomaly',
