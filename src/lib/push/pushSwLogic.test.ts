@@ -75,7 +75,7 @@ describe('알림 모양', () => {
   it('안부 인사 안내는 시간대마다 따로 남긴다, 예비 문구가 있다', () => {
     expect(push.getTag({ type: 'COMPANION_PROMPT', slot: '12:00' })).toBe('COMPANION_PROMPT:12:00');
     expect(push.getTag({ type: 'COMPANION_PROMPT', slot: '15:00' })).toBe('COMPANION_PROMPT:15:00');
-    expect(push.getContent({ data: { type: 'COMPANION_PROMPT', slot: '15:00' } }).title).toBe('안부 말벗');
+    expect(push.getContent({ data: { type: 'COMPANION_PROMPT', slot: '15:00' } }).title).toBe('질문이 도착했습니다');
   });
 
   it('테스트 안부 안내는 같은 시간대 정각 안내를 덮지 않는다', () => {

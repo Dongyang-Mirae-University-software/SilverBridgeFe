@@ -1,4 +1,4 @@
-// 관리자 AI 통계 > AI 안부 말벗 · 정서 분석 탭 - 오늘 집계 API 값만 보이고 null은 0이 아니라 "-". 실제 Chrome에서 돈다
+// 관리자 AI 통계 > AI 기분 체크 · 정서 분석 탭 - 오늘 집계 API 값만 보이고 null은 0이 아니라 "-". 실제 Chrome에서 돈다
 import { QueryClient, QueryClientProvider, queryOptions } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
@@ -48,11 +48,11 @@ async function openTalkTab() {
       <AdminAiStatsContent />
     </QueryClientProvider>,
   );
-  await page.getByRole('tab', { name: 'AI 안부 말벗 · 정서 분석' }).click();
+  await page.getByRole('tab', { name: 'AI 기분 체크 · 정서 분석' }).click();
 }
 
 function statValues() {
-  return [...document.querySelectorAll('[aria-label="AI 안부 말벗 집계"] > div')].map(cell => cell.textContent);
+  return [...document.querySelectorAll('[aria-label="AI 기분 체크 집계"] > div')].map(cell => cell.textContent);
 }
 
 beforeEach(() => data.companion.mockReset());
@@ -60,7 +60,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('AI 안부 말벗 · 정서 분석 탭 (Chrome)', () => {
+describe('AI 기분 체크 · 정서 분석 탭 (Chrome)', () => {
   it('탭을 열 때만 집계를 부른다', async () => {
     data.companion.mockResolvedValue(EMPTY);
     await render(
@@ -70,7 +70,7 @@ describe('AI 안부 말벗 · 정서 분석 탭 (Chrome)', () => {
     );
     expect(data.companion).not.toHaveBeenCalled();
 
-    await page.getByRole('tab', { name: 'AI 안부 말벗 · 정서 분석' }).click();
+    await page.getByRole('tab', { name: 'AI 기분 체크 · 정서 분석' }).click();
     await expect.element(page.getByText('오늘 기분 분포')).toBeVisible();
     expect(data.companion).toHaveBeenCalledTimes(1);
   });
@@ -106,7 +106,7 @@ describe('AI 안부 말벗 · 정서 분석 탭 (Chrome)', () => {
     data.companion.mockRejectedValueOnce(new Error('down')).mockResolvedValue(EMPTY);
     await openTalkTab();
 
-    await expect.element(page.getByText('AI 안부 말벗 통계를 불러오지 못했습니다.')).toBeVisible();
+    await expect.element(page.getByText('AI 기분 체크 통계를 불러오지 못했습니다.')).toBeVisible();
     await page.getByRole('button', { name: '다시 시도' }).click();
     await expect.element(page.getByText('오늘 기분 분포')).toBeVisible();
   });

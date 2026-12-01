@@ -524,7 +524,7 @@ describe('테스트 계정 (Chrome)', () => {
     api.today.mockResolvedValue(TEST_TODAY);
     await renderCompanion();
 
-    await expect.element(page.getByRole('heading', { name: '안부 말벗' })).toBeVisible();
+    await expect.element(page.getByRole('heading', { name: 'AI 기분 체크' })).toBeVisible();
     await page.getByRole('button', { name: '오후 3시' }).click();
     await expect.element(page.getByRole('button', { name: '오후 3시' })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: '바로 이야기하기' }).click();
@@ -1197,7 +1197,7 @@ describe('테스트 시작 화면 - 오늘 안내 띠와 함께 (Chrome)', () =>
       api.today.mockResolvedValue(banner ? OPEN_3PM : CLOSED);
       await renderCompanion();
       await expect.element(page.getByRole('button', { name: '안부 알림 받아 보기' })).toBeVisible();
-      const cards = document.querySelector('section[aria-label="안부 말벗 테스트"]') as HTMLElement;
+      const cards = document.querySelector('section[aria-label="AI 기분 체크 테스트"]') as HTMLElement;
       const pageEl = cards.parentElement as HTMLElement;
       expect(pageEl.getBoundingClientRect().height).toBeLessThanOrEqual(height - chrome + 1);
       const hero = document.querySelector('[aria-labelledby="companion-hero-title"]');
@@ -1227,7 +1227,7 @@ describe('테스트 시작 화면 - 오늘 안내 띠와 함께 (Chrome)', () =>
       nav.search = '?testSlot=15:00';
       await renderCompanion();
       await expect.element(page.getByRole('button', { name: '안부 알림 받아 보기' })).toBeVisible();
-      const cards = document.querySelector('section[aria-label="안부 말벗 테스트"]') as HTMLElement;
+      const cards = document.querySelector('section[aria-label="AI 기분 체크 테스트"]') as HTMLElement;
       const pageEl = cards.parentElement as HTMLElement;
       expect(pageEl.getBoundingClientRect().height).toBeLessThanOrEqual(height - chrome + 1);
     } finally {
