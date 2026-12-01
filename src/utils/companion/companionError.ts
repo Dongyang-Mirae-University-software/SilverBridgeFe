@@ -7,8 +7,8 @@ import { isAxiosError } from 'axios';
 export type CompanionErrorAction = 'stay' | 'exit';
 
 export const COMPANION_MESSAGES = {
-  unavailable: '지금은 말벗과 이야기할 수 없어요. 잠시 후 다시 해 주세요.',
-  timeout: '말벗 대답이 늦어요. 다시 보내 주세요.',
+  unavailable: '지금은 AI 기분 체크를 할 수 없어요. 잠시 후 다시 해 주세요.',
+  timeout: 'AI 기분 체크 대답이 늦어요. 다시 보내 주세요.',
   generic: '보내지 못했어요. 잠시 후 다시 해 주세요.',
   frame: '사진을 보내지 못했어요. 이제 목소리만 보낼게요. 다시 말씀해 주세요.',
 } as const;
