@@ -7,6 +7,7 @@
   const KIND_BY_TYPE = {
     WARD_SOS: 'sos',
     ANOMALY_DETECTED: 'anomaly',
+    ANOMALY_DETECTED_SELF: 'anomaly', // 피보호자 본인용 - 알림함 목록의 종류(푸시 data type은 ANOMALY_DETECTED)
     ANOMALY_REVIEW_REQUIRED: 'anomaly',
     ANOMALY_REVIEW_SUMMARY: 'anomaly',
     ANOMALY_REVIEW_CONFLICTED: 'anomaly',

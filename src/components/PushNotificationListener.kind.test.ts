@@ -15,6 +15,7 @@ const swPush = require('../../public/push-sw-logic.js');
 const TYPES = [
   'WARD_SOS',
   'ANOMALY_DETECTED',
+  'ANOMALY_DETECTED_SELF',
   'ANOMALY_REVIEW_REQUIRED',
   'ANOMALY_REVIEW_SUMMARY',
   'ANOMALY_REVIEW_CONFLICTED',
@@ -56,6 +57,15 @@ describe('안부 말벗 알림 종류(L-9)', () => {
   ])('%s는 %s 종류', (type, kind) => {
     expect(getPushKind({ type })).toBe(kind);
     expect(swPush.getKind({ type })).toBe(kind);
+  });
+});
+
+describe('본인 이상감지 알림(점검 D)', () => {
+  it('알림함의 ANOMALY_DETECTED_SELF는 기본 그림이 아니라 이상감지 그림·종류로 보인다', () => {
+    expect(getPushKind({ type: 'ANOMALY_DETECTED_SELF' })).toBe('anomaly');
+    expect(getPushIconName({ type: 'ANOMALY_DETECTED_SELF' })).toBe('icon-anomaly');
+    expect(swPush.getIcon({ type: 'ANOMALY_DETECTED_SELF' })).toBe('/icons/push/icon-anomaly.png');
+    expect(getPushRoute({ type: 'ANOMALY_DETECTED_SELF' }, 'WARD')).toBe('/ward');
   });
 });
 
