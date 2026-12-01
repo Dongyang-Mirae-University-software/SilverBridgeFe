@@ -184,7 +184,7 @@ function TalkLine({ who, text, mood }: { who: 'companion' | 'ward'; text: string
   const sentences = who === 'companion' ? splitSentences(text) : [text];
   return (
     <li className={cx('talkLine', who)}>
-      <span className={cx('srOnly')}>{who === 'companion' ? '말벗' : '어르신'}</span>
+      <span className={cx('srOnly')}>{who === 'companion' ? 'AI 기분 체크' : '어르신'}</span>
       <p className={cx('bubble')}>
         {sentences.map((sentence, index) => (
           <span key={index} className={cx('sentence')}>

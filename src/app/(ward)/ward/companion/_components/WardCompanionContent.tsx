@@ -472,7 +472,7 @@ export function WardCompanionContent() {
                   <>
                     <span className={cx('lineFace')}><MoodFace mood="happy" size={wide ? 56 : 40} /></span>
                     <div className={cx('bubble')}>
-                      <span className={cx('srOnly')}>말벗</span>
+                      <span className={cx('srOnly')}>AI 기분 체크</span>
                       <Sentences text={line.text} />
                       {companionVoice.blockedLineId === line.id ? (
                         <button className={cx('listenButton', 'blocked')} type="button" onClick={() => companionVoice.replay(line)}>
@@ -518,7 +518,7 @@ export function WardCompanionContent() {
               <li className={cx('line', 'companion', 'thinking')} role="status">
                 <span className={cx('lineFace')}><MoodFace mood="calm" size={wide ? 56 : 40} /></span>
                 <div className={cx('bubble')}>
-                  <p>말벗이 생각하고 있어요<span className={cx('dots')} aria-hidden="true"><i /><i /><i /></span></p>
+                  <p>AI 기분 체크가 생각하고 있어요<span className={cx('dots')} aria-hidden="true"><i /><i /><i /></span></p>
                 </div>
               </li>
             )}
@@ -593,7 +593,7 @@ export function WardCompanionContent() {
                 <div className={cx('heroHead')}>
                   <MoodFace mood="happy" size={wide ? 160 : 88} />
                   <div>
-                    <span className={cx('heroLabel')}>말벗</span>
+                    <span className={cx('heroLabel')}>AI</span>
                     <h2 id="companion-test-title" className={cx('heroTitle')}>AI 기분 체크</h2>
                   </div>
                 </div>
@@ -683,7 +683,7 @@ function TodayPanel({ today, isLoading, isError, notice, opening, onOpen, onRetr
         <h2 id="companion-hero-title">
           {inProgress ? '이야기하던 안부 대화가 있어요' : `${formatSlotTime(openSlot)} 안부 인사 시간이에요`}
         </h2>
-        <p>{inProgress ? '이어서 이야기해 주세요.' : '말벗에게 오늘 이야기를 들려주세요.'}</p>
+        <p>{inProgress ? '이어서 이야기해 주세요.' : '오늘 이야기를 들려주세요.'}</p>
       </div>
       <button className={cx('startButton')} type="button" disabled={opening} onClick={onOpen}>
         <Icon name="messageCircle" size={34} decorative />

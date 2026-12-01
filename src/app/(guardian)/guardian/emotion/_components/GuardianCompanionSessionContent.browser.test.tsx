@@ -93,11 +93,11 @@ describe('대화 보기 (Chrome)', () => {
 
     const lines = [...document.querySelectorAll('[aria-labelledby="companion-transcript"] li')].map(li => li.textContent);
     expect(lines).toEqual([
-      '말벗점심은 무엇을 드셨어요?',
+      'AI 기분 체크점심은 무엇을 드셨어요?',
       '어르신국수 먹었어평온',
-      '말벗국수 맛있으셨겠어요. 누구랑 드셨어요?',
+      'AI 기분 체크국수 맛있으셨겠어요. 누구랑 드셨어요?',
       '어르신혼자 먹었지걱정',
-      '말벗그러셨군요.',
+      'AI 기분 체크그러셨군요.',
     ]);
     const first = page.getByText('국수 맛있으셨겠어요.', { exact: true }).element() as HTMLElement;
     const second = page.getByText('누구랑 드셨어요?', { exact: true }).element() as HTMLElement;

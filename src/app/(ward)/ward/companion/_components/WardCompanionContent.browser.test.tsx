@@ -256,7 +256,7 @@ describe('오늘 현황 (Chrome)', () => {
     await renderCompanion();
     await page.getByRole('button', { name: '이야기 시작하기' }).click();
 
-    await expect.element(page.getByRole('alert')).toMatchTextContent('지금은 말벗과 이야기할 수 없어요. 잠시 후 다시 해 주세요.');
+    await expect.element(page.getByRole('alert')).toMatchTextContent('지금은 AI 기분 체크를 할 수 없어요. 잠시 후 다시 해 주세요.');
   });
 });
 
@@ -290,7 +290,7 @@ describe('대화 (Chrome)', () => {
     await openTalk();
     await recordOnce();
 
-    await expect.element(page.getByRole('alert')).toMatchTextContent('말벗 대답이 늦어요. 다시 보내 주세요.');
+    await expect.element(page.getByRole('alert')).toMatchTextContent('AI 기분 체크 대답이 늦어요. 다시 보내 주세요.');
     await expect.element(page.getByRole('button', { name: '말로 대답하기' })).toBeVisible();
   });
 
@@ -1242,7 +1242,7 @@ describe('마이크를 쓸 수 없을 때 (Chrome, FE 디자인 점검 D-1·D-3)
     await openTalk();
     await userEvent.click(page.getByRole('button', { name: '말로 대답하기' }));
 
-    await expect.element(page.getByRole('alert')).toMatchTextContent('마이크를 쓸 수 있게 허용해 주셔야 말벗과 이야기할 수 있어요.');
+    await expect.element(page.getByRole('alert')).toMatchTextContent('마이크를 쓸 수 있게 허용해 주셔야 AI 기분 체크를 할 수 있어요.');
     await expect.element(page.getByRole('link', { name: '홈으로' })).toHaveAttribute('href', '/ward');
     await expect.element(page.getByRole('button', { name: '말로 대답하기' })).toBeVisible();
     expect(page.getByText('글로 입력', { exact: false }).elements()).toHaveLength(0);
@@ -1254,7 +1254,7 @@ describe('마이크를 쓸 수 없을 때 (Chrome, FE 디자인 점검 D-1·D-3)
     await openTalk();
     await userEvent.click(page.getByRole('button', { name: '말로 대답하기' }));
 
-    await expect.element(page.getByRole('alert')).toMatchTextContent('이 기기에서는 말벗과 목소리로 이야기할 수 없어요.');
+    await expect.element(page.getByRole('alert')).toMatchTextContent('이 기기에서는 목소리로 AI 기분 체크를 할 수 없어요.');
     await expect.element(page.getByRole('link', { name: '홈으로' })).toBeVisible();
     expect(page.getByRole('button', { name: '말로 대답하기' }).elements()).toHaveLength(0);
     expect(page.getByText('글로 입력', { exact: false }).elements()).toHaveLength(0);
