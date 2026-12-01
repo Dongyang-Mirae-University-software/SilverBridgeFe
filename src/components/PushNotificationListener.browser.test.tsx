@@ -305,3 +305,45 @@ describe('서버 렌더와 첫 화면', () => {
     container.remove();
   });
 });
+
+describe('말벗 질문 소리(점검 D M-12)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function spyAudio() {
+    const sources: string[] = [];
+    vi.spyOn(window, 'Audio').mockImplementation(function (this: unknown, src?: string) {
+      sources.push(String(src));
+      return { play: () => Promise.resolve() } as unknown as HTMLAudioElement;
+    } as unknown as typeof Audio);
+    return sources;
+  }
+
+  it('같은 시간대 안내가 두 번 와도(FCM 토큰 2개) 소리는 한 번만 난다', async () => {
+    mocks.pathname = '/ward';
+    const sources = spyAudio();
+    const screen = await renderListener();
+    const prompt = { data: { type: 'COMPANION_PROMPT', slot: '15:00', title: '질문이 도착했습니다', body: '오후 3시 안부 인사 시간이에요.' } };
+
+    await receive(prompt);
+    await receive(prompt);
+
+    await expect.element(screen.getByText('오후 3시 안부 인사 시간이에요.')).toBeVisible();
+    expect(screen.getByText('오후 3시 안부 인사 시간이에요.').all()).toHaveLength(1);
+    expect(sources).toHaveLength(1);
+    expect(sources[0]).toMatch(/^\/q-1500\.wav\?t=/);
+  });
+
+  it('다른 시간대 안내와 테스트 안내는 따로 울린다', async () => {
+    mocks.pathname = '/ward';
+    const sources = spyAudio();
+    await renderListener();
+
+    await receive({ data: { type: 'COMPANION_PROMPT', slot: '15:00', title: '질문이 도착했습니다', body: '3시' } });
+    await receive({ data: { type: 'COMPANION_PROMPT', slot: '18:00', title: '질문이 도착했습니다', body: '6시' } });
+    await receive({ data: { type: 'COMPANION_PROMPT', slot: '15:00', test: 'true', title: '질문이 도착했습니다', body: '3시 테스트' } });
+
+    expect(sources).toHaveLength(3);
+  });
+});
