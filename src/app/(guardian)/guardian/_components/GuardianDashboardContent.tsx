@@ -9,6 +9,8 @@ import { Icon } from '@/components/Icon';
 import type {
   GuardianDashboardMedicationSection,
   GuardianDashboardPendingActions,
+  GuardianDashboardResponse,
+  GuardianDashboardUnavailableSection,
 } from '@/service/interface/guardian/dashboard';
 import { medicationDisplayName } from '@/utils/medication/displayName';
 import { MoodFace } from '@/components/MoodFace';
@@ -29,6 +31,17 @@ const QUICK_LINKS = [
   { href: '/guardian/wards', icon: 'users' as const, label: '연결된 가족' },
   { href: '/guardian/wards/register', icon: 'plus' as const, label: '가족 등록' },
 ];
+
+// 섹션이 null이거나 unavailable 배열에 올라 있으면 조회 실패로 본다(두 신호 중 하나라도 걸리면 불가)
+function isDashboardSectionUnavailable(
+  dashboard: GuardianDashboardResponse | null | undefined,
+  section: GuardianDashboardUnavailableSection,
+) {
+  if (!dashboard) return false;
+  const sectionValue =
+    section === 'anomalyDetection' ? dashboard.anomalyDetection : section === 'sos' ? dashboard.sos : dashboard.medication;
+  return sectionValue == null || (dashboard.unavailable?.includes(section) ?? false);
+}
 
 // "확인이 필요한 일 N건"을 누르면 무엇을 확인할지 목록을 열고, 줄마다 그 화면으로 간다(2026-11-26 초안).
 // 건수는 대시보드 응답 pendingActions(이상감지 판정·체크 안 된 약) 그대로 - 0건인 줄은 그리지 않는다
@@ -152,19 +165,19 @@ export function GuardianDashboardContent() {
     enabled: connectionsResponse !== undefined,
   });
 
-  const isAnomalyUnavailable = dashboard?.unavailable?.includes('anomalyDetection') ?? false;
+  const isAnomalyUnavailable = isDashboardSectionUnavailable(dashboard, 'anomalyDetection');
   const anomaly = dashboard?.anomalyDetection;
   const pendingTotal = dashboard?.pendingActions?.total;
   // 불러오는 중(확인 중)과 조회 실패(확인 불가)를 나눈다 - 실패를 '확인 중'으로 두면 이상 없음처럼 보인다(QA CHAT-N09)
   const isDashboardUnknown =
     isDashboardError ||
-    (!isDashboardPending && (pendingTotal == null || dashboard?.anomalyDetection == null || (dashboard?.unavailable?.length ?? 0) > 0));
+    (!isDashboardPending && (pendingTotal == null || isAnomalyUnavailable || (dashboard?.unavailable?.length ?? 0) > 0));
   // 확인 필요 건수가 있으면 그 칸에 테두리를 둔다(v13.0 시안). 이상감지는 두 값 중 하나라도 있으면 켠다
   const anomalyCount = anomaly?.needsReviewCount || dashboard?.pendingActions?.anomaly || 0;
   const needsReview = !isAnomalyUnavailable && anomalyCount > 0;
-  const isSosUnavailable = dashboard?.unavailable?.includes('sos') ?? false;
+  const isSosUnavailable = isDashboardSectionUnavailable(dashboard, 'sos');
   const sosCount = isSosUnavailable ? 0 : (dashboard?.sos?.thisMonthCount ?? 0);
-  const isMedicationUnavailable = dashboard?.unavailable?.includes('medication') ?? false;
+  const isMedicationUnavailable = isDashboardSectionUnavailable(dashboard, 'medication');
   const medicationCount = isMedicationUnavailable ? 0 : (dashboard?.medication?.uncheckedCount ?? 0);
   // 이번 달 SOS가 있으면 SOS 내역, 아직 확인 안 한 복약이 있으면 약 관리 칩을 시안의 강조 칩으로 그린다
   const chipAlert = (href: string): ChipAlert | undefined => {
