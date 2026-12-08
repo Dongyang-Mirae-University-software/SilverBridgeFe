@@ -4,6 +4,7 @@ import Link from 'next/link';
 import classNames from 'classnames/bind';
 
 import { Icon } from '@/components/Icon';
+import { wardDisplayName } from '@/components/connections/WardSelectorTabs';
 import { makeTelHref } from '@/utils/format/phone';
 import type { IConnectionItem } from '@/service/interface/connection';
 import styles from './WardGuardianCallSection.module.css';
@@ -22,12 +23,14 @@ interface Props {
 function GuardianCard({ connection, onCall }: { connection: IConnectionItem; onCall: (connection: IConnectionItem) => void }) {
   const telHref = makeTelHref(connection.partnerPhone);
   const relation = connection.relation?.trim();
+  // partnerName이 빈 문자열일 수 있다(QA CONN-A25) - 긴급 전화 카드라 이름이 사라지면 안 된다
+  const guardianName = wardDisplayName(connection.partnerName);
 
   return (
     <article className={cx('guardianCard', { noPhone: !telHref })}>
       <div className={cx('guardianInfo')}>
         <strong className={cx('guardianName')}>
-          {connection.partnerName}
+          {guardianName}
           {relation && <span className={cx('guardianRelation')}> ({relation})</span>}
         </strong>
         {!telHref && <span className={cx('noPhoneText')}>전화번호가 없어요</span>}
@@ -40,7 +43,7 @@ function GuardianCard({ connection, onCall }: { connection: IConnectionItem; onC
         <a
           className={cx('cardLink')}
           href={telHref}
-          aria-label={`${connection.partnerName}${relation ? `(${relation})` : ''}에게 전화하기`}
+          aria-label={`${guardianName}${relation ? `(${relation})` : ''}에게 전화하기`}
           onClick={() => onCall(connection)}
         />
       ) : null}

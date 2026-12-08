@@ -7,7 +7,7 @@ import { isAxiosError } from 'axios';
 import { useState } from 'react';
 import Link from 'next/link';
 import { MoodFace } from '@/components/MoodFace';
-import { WardSelectorTabs } from '@/components/connections/WardSelectorTabs';
+import { WardSelectorTabs, wardDisplayName } from '@/components/connections/WardSelectorTabs';
 import { useGuardianActiveWards } from '@/hooks/useActiveConnections';
 import {
   wardCompanionDayQueryOptions,
@@ -124,7 +124,8 @@ export function GuardianEmotionContent() {
           )}
         </div>
       ) : data ? (
-        <CompanionToday key={wardId} wardId={wardId} wardName={selectedWard.partnerName} today={data} />
+        // partnerName이 빈 문자열일 수 있다(QA CONN-A25) - "{이름}는 지금..." 문장에 그대로 쓰면 이름이 사라진다
+        <CompanionToday key={wardId} wardId={wardId} wardName={wardDisplayName(selectedWard.partnerName)} today={data} />
       ) : (
         <p className={cx('emptyState')}>오늘 안부 대화 정보가 없어요.</p>
       )}

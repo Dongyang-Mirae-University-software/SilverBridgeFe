@@ -48,9 +48,10 @@ export type GuardianDashboardUnavailableSection = 'anomalyDetection' | 'sos' | '
 export interface GuardianDashboardResponse {
   pendingActions: GuardianDashboardPendingActions;
   wards: GuardianDashboardWardSummary[];
-  anomalyDetection: GuardianDashboardAnomalySection;
-  sos: GuardianDashboardSosSection;
-  medication: GuardianDashboardMedicationSection;
+  // 조회 실패 시 null로 내려온다(파일 상단 주석 참고) - unavailable 배열과 세트
+  anomalyDetection: GuardianDashboardAnomalySection | null;
+  sos: GuardianDashboardSosSection | null;
+  medication: GuardianDashboardMedicationSection | null;
   unavailable: GuardianDashboardUnavailableSection[];
 }
 

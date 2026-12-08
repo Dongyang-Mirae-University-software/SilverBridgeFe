@@ -5,6 +5,7 @@ import classNames from 'classnames/bind';
 import dayjs from 'dayjs';
 
 import { RefreshButton } from '@/components/RefreshButton';
+import { wardDisplayName } from '@/components/connections/WardSelectorTabs';
 import { useGuardianActiveWards } from '@/hooks/useActiveConnections';
 import { IConnectionItem } from '@/service/interface/connection';
 import { IGameActivityDay, IGameProgress, IWardGameSummary } from '@/service/interface/game';
@@ -48,7 +49,7 @@ function WardGameCard({ ward, summary, activity, isLoading, error, activityError
     <li className={cx('card')}>
       <header className={cx('cardHeader')}>
         <div>
-          <strong className={cx('wardName')}>{ward.partnerName}</strong>
+          <strong className={cx('wardName')}>{wardDisplayName(ward.partnerName)}</strong>
           <span className={cx('meta')}>마지막 플레이 {formatPlayedAt(summary?.lastPlayedAt ?? null)}</span>
         </div>
         <div className={cx('total')}>

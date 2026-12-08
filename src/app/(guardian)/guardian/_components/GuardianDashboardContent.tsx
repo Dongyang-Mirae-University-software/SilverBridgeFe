@@ -10,6 +10,7 @@ import type {
   GuardianDashboardMedicationSection,
   GuardianDashboardPendingActions,
 } from '@/service/interface/guardian/dashboard';
+import { isDashboardSectionUnavailable } from '@/utils/dashboard/guardianDashboard';
 import { medicationDisplayName } from '@/utils/medication/displayName';
 import { MoodFace } from '@/components/MoodFace';
 import { WardSelectorTabs } from '@/components/connections/WardSelectorTabs';
@@ -19,7 +20,6 @@ import styles from './GuardianDashboardContent.module.css';
 import { GuardianPushPermissionNotice } from '@/components/push/WardPushPermissionNotice';
 
 const cx = classNames.bind(styles);
-const EMPTY_VALUE = '-';
 
 const QUICK_LINKS = [
   { href: '/guardian/sos', icon: 'phone' as const, label: 'SOS 내역' },
@@ -29,6 +29,11 @@ const QUICK_LINKS = [
   { href: '/guardian/wards', icon: 'users' as const, label: '연결된 가족' },
   { href: '/guardian/wards/register', icon: 'plus' as const, label: '가족 등록' },
 ];
+
+// 버튼 오른쪽 끝을 기준으로 펼칠 자리가 없으면(버튼이 줄바꿈되어 왼쪽에 있을 때) 왼쪽 끝 기준으로 펼친다
+function getAttentionMenuAlignLeft(buttonRight: number, viewportWidth: number) {
+  return buttonRight < Math.min(340, viewportWidth - 32) + 16;
+}
 
 // "확인이 필요한 일 N건"을 누르면 무엇을 확인할지 목록을 열고, 줄마다 그 화면으로 간다(2026-11-26 초안).
 // 건수는 대시보드 응답 pendingActions(이상감지 판정·체크 안 된 약) 그대로 - 0건인 줄은 그리지 않는다
@@ -64,6 +69,28 @@ function AttentionMenu({
     };
   }, [open]);
 
+  // 열려 있는 동안 창 크기·화면 회전이 바뀌면 펼침 방향을 다시 계산한다(모바일 회전 시 메뉴가 화면 밖으로 밀리는 것 방지)
+  useEffect(() => {
+    if (!open) return;
+    let frameId: number | null = null;
+    const recalc = () => {
+      // resize는 드래그 중 연속으로 발생하므로 프레임당 한 번만 계산한다
+      if (frameId != null) return;
+      frameId = window.requestAnimationFrame(() => {
+        frameId = null;
+        const rect = wrapRef.current?.getBoundingClientRect();
+        if (rect) setAlignLeft(getAttentionMenuAlignLeft(rect.right, window.innerWidth));
+      });
+    };
+    window.addEventListener('resize', recalc);
+    window.addEventListener('orientationchange', recalc);
+    return () => {
+      if (frameId != null) window.cancelAnimationFrame(frameId);
+      window.removeEventListener('resize', recalc);
+      window.removeEventListener('orientationchange', recalc);
+    };
+  }, [open]);
+
   return (
     <div ref={wrapRef} className={cx('attentionWrap')}>
       <button
@@ -72,9 +99,8 @@ function AttentionMenu({
         aria-expanded={open}
         aria-controls="attention-menu"
         onClick={() => {
-          // 버튼 오른쪽 끝을 기준으로 펼칠 자리가 없으면(버튼이 줄바꿈되어 왼쪽에 있을 때) 왼쪽 끝 기준으로 펼친다
           const rect = wrapRef.current?.getBoundingClientRect();
-          if (rect) setAlignLeft(rect.right < Math.min(340, window.innerWidth - 32) + 16);
+          if (rect) setAlignLeft(getAttentionMenuAlignLeft(rect.right, window.innerWidth));
           setOpen(value => !value);
         }}
       >
@@ -152,19 +178,19 @@ export function GuardianDashboardContent() {
     enabled: connectionsResponse !== undefined,
   });
 
-  const isAnomalyUnavailable = dashboard?.unavailable?.includes('anomalyDetection') ?? false;
+  const isAnomalyUnavailable = isDashboardSectionUnavailable(dashboard, 'anomalyDetection');
   const anomaly = dashboard?.anomalyDetection;
   const pendingTotal = dashboard?.pendingActions?.total;
   // 불러오는 중(확인 중)과 조회 실패(확인 불가)를 나눈다 - 실패를 '확인 중'으로 두면 이상 없음처럼 보인다(QA CHAT-N09)
   const isDashboardUnknown =
     isDashboardError ||
-    (!isDashboardPending && (pendingTotal == null || dashboard?.anomalyDetection == null || (dashboard?.unavailable?.length ?? 0) > 0));
+    (!isDashboardPending && (pendingTotal == null || isAnomalyUnavailable || (dashboard?.unavailable?.length ?? 0) > 0));
   // 확인 필요 건수가 있으면 그 칸에 테두리를 둔다(v13.0 시안). 이상감지는 두 값 중 하나라도 있으면 켠다
   const anomalyCount = anomaly?.needsReviewCount || dashboard?.pendingActions?.anomaly || 0;
   const needsReview = !isAnomalyUnavailable && anomalyCount > 0;
-  const isSosUnavailable = dashboard?.unavailable?.includes('sos') ?? false;
+  const isSosUnavailable = isDashboardSectionUnavailable(dashboard, 'sos');
   const sosCount = isSosUnavailable ? 0 : (dashboard?.sos?.thisMonthCount ?? 0);
-  const isMedicationUnavailable = dashboard?.unavailable?.includes('medication') ?? false;
+  const isMedicationUnavailable = isDashboardSectionUnavailable(dashboard, 'medication');
   const medicationCount = isMedicationUnavailable ? 0 : (dashboard?.medication?.uncheckedCount ?? 0);
   // 이번 달 SOS가 있으면 SOS 내역, 아직 확인 안 한 복약이 있으면 약 관리 칩을 시안의 강조 칩으로 그린다
   const chipAlert = (href: string): ChipAlert | undefined => {
@@ -227,7 +253,7 @@ export function GuardianDashboardContent() {
         <WardSelectorTabs
           wards={activeConnections.map(connection => ({
             wardId: connection.partnerUserId,
-            wardName: connection.partnerName || EMPTY_VALUE,
+            wardName: connection.partnerName,
             profileImage: connection.partnerProfileImage,
             wardRelation: connection.wardRelation,
             badgeCount: pendingByWard.get(connection.partnerUserId),

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import classNames from 'classnames/bind';
 
-import { WardSelectorTabs } from '@/components/connections/WardSelectorTabs';
+import { WardSelectorTabs, wardDisplayName } from '@/components/connections/WardSelectorTabs';
 import { useGuardianActiveWards } from '@/hooks/useActiveConnections';
 import { cancelReservation, createReservation } from '@/service/api/guardian/reservation';
 import { guardianConnectionsQueryKey } from '@/service/query/guardian/connection';
@@ -190,7 +190,8 @@ export function GuardianHospitalContent() {
         department: pick.department,
         reservationDate: date,
         reservationTime: time,
-        patientName: ward.partnerName,
+        // partnerName이 빈 문자열이면(QA CONN-A25) 병원에 빈 환자명이 그대로 전달되므로 화면에 보여준 이름과 같게 맞춘다
+        patientName: wardName,
         phone: patientPhone,
         birthDate,
         guardianName: guardian?.name,
@@ -202,6 +203,10 @@ export function GuardianHospitalContent() {
 
   if (isWardsLoading) return <p className={cx('message')}>어르신 정보를 불러오는 중이에요.</p>;
   if (!ward) return <p className={cx('message')}>연결된 어르신이 없어요. 먼저 어르신을 연결해 주세요.</p>;
+
+  // partnerName이 빈 문자열일 수 있다(QA CONN-A25) - WardSelectorTabs는 내부에서 이미 걸러 주지만
+  // 여기서 직접 쓰는 화면 문구·예약 요청에는 각자 걸러야 한다
+  const wardName = wardDisplayName(ward.partnerName);
 
   const stepIndex = STEPS.findIndex(item => item.step === step);
   const inFlow = stepIndex >= 0;
@@ -267,7 +272,7 @@ export function GuardianHospitalContent() {
 
       {step === 'list' && (
         <HospitalListStep
-          wardName={ward.partnerName}
+          wardName={wardName}
           reservations={reservationsQuery.data ?? []}
           isLoading={reservationsQuery.isLoading}
           error={reservationsQuery.isError ? reservationsQuery.error : null}
@@ -354,7 +359,7 @@ export function GuardianHospitalContent() {
           pick={pick}
           date={date}
           time={time}
-          wardName={ward.partnerName}
+          wardName={wardName}
           wardPhone={wardPhone}
           phoneEditing={phoneEditing}
           phoneInput={phoneInput}
@@ -367,7 +372,7 @@ export function GuardianHospitalContent() {
           symptom={symptom}
           onSymptom={setSymptom}
           isPending={createMutation.isPending}
-          errorText={createMutation.isError ? createErrorMessage(createMutation.error, ward.partnerName) : null}
+          errorText={createMutation.isError ? createErrorMessage(createMutation.error, wardName) : null}
           onBack={() => setStep('datetime')}
           onSubmit={submit}
         />
