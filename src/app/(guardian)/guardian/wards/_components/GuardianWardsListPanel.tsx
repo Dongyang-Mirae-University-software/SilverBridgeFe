@@ -13,6 +13,7 @@ import { disconnectGuardianConnection } from '@/service/api/guardian/connection'
 import { IConnectionItem } from '@/service/interface/connection';
 import { guardianConnectionsQueryOptions } from '@/service/query/guardian';
 import { EmptyState, getConnectionData } from '@/components/connections/ConnectionShared';
+import { wardDisplayName } from '@/components/connections/WardSelectorTabs';
 import {
   getAgeFromBirthDate,
   getConnectionActionErrorMessage,
@@ -96,7 +97,7 @@ function GuardianDisconnectDialog({
           연결을 해제할까요?
         </h3>
         <p className={cx('modalDesc')}>
-          <strong>{ward.partnerName} 님</strong>과의 연결을 해제하면
+          <strong>{wardDisplayName(ward.partnerName)} 님</strong>과의 연결을 해제하면
           <br />이 분에 대한 알림을 더 이상 받지 않아요.
         </p>
         <div className={cx('modalActions')}>
@@ -171,7 +172,7 @@ export function GuardianWardsListPanel() {
                   <UserAvatar imageUrl={connection.partnerProfileImage} size="w-56" userName={connection.partnerName} />
                   <div className={cx('cardTitle')}>
                     <strong className={cx('cardName')}>
-                      {connection.partnerName} <span className={cx('roleTag')}>{wardCallName(connection.wardRelation)}</span>
+                      {wardDisplayName(connection.partnerName)} <span className={cx('roleTag')}>{wardCallName(connection.wardRelation)}</span>
                     </strong>
                     {subtitle && <span className={cx('cardSub')}>{subtitle}</span>}
                   </div>
