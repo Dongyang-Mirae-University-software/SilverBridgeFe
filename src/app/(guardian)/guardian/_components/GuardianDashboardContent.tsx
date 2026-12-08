@@ -31,6 +31,11 @@ const QUICK_LINKS = [
   { href: '/guardian/wards/register', icon: 'plus' as const, label: '가족 등록' },
 ];
 
+// 버튼 오른쪽 끝을 기준으로 펼칠 자리가 없으면(버튼이 줄바꿈되어 왼쪽에 있을 때) 왼쪽 끝 기준으로 펼친다
+function getAttentionMenuAlignLeft(buttonRight: number, viewportWidth: number) {
+  return buttonRight < Math.min(340, viewportWidth - 32) + 16;
+}
+
 // "확인이 필요한 일 N건"을 누르면 무엇을 확인할지 목록을 열고, 줄마다 그 화면으로 간다(2026-11-26 초안).
 // 건수는 대시보드 응답 pendingActions(이상감지 판정·체크 안 된 약) 그대로 - 0건인 줄은 그리지 않는다
 function AttentionMenu({
@@ -73,9 +78,8 @@ function AttentionMenu({
         aria-expanded={open}
         aria-controls="attention-menu"
         onClick={() => {
-          // 버튼 오른쪽 끝을 기준으로 펼칠 자리가 없으면(버튼이 줄바꿈되어 왼쪽에 있을 때) 왼쪽 끝 기준으로 펼친다
           const rect = wrapRef.current?.getBoundingClientRect();
-          if (rect) setAlignLeft(rect.right < Math.min(340, window.innerWidth - 32) + 16);
+          if (rect) setAlignLeft(getAttentionMenuAlignLeft(rect.right, window.innerWidth));
           setOpen(value => !value);
         }}
       >
