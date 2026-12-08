@@ -73,13 +73,20 @@ function AttentionMenu({
   // 열려 있는 동안 창 크기·화면 회전이 바뀌면 펼침 방향을 다시 계산한다(모바일 회전 시 메뉴가 화면 밖으로 밀리는 것 방지)
   useEffect(() => {
     if (!open) return;
+    let frameId: number | null = null;
     const recalc = () => {
-      const rect = wrapRef.current?.getBoundingClientRect();
-      if (rect) setAlignLeft(getAttentionMenuAlignLeft(rect.right, window.innerWidth));
+      // resize는 드래그 중 연속으로 발생하므로 프레임당 한 번만 계산한다
+      if (frameId != null) return;
+      frameId = window.requestAnimationFrame(() => {
+        frameId = null;
+        const rect = wrapRef.current?.getBoundingClientRect();
+        if (rect) setAlignLeft(getAttentionMenuAlignLeft(rect.right, window.innerWidth));
+      });
     };
     window.addEventListener('resize', recalc);
     window.addEventListener('orientationchange', recalc);
     return () => {
+      if (frameId != null) window.cancelAnimationFrame(frameId);
       window.removeEventListener('resize', recalc);
       window.removeEventListener('orientationchange', recalc);
     };
