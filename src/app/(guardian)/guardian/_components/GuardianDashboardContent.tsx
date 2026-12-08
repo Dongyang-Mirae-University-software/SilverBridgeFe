@@ -20,7 +20,6 @@ import styles from './GuardianDashboardContent.module.css';
 import { GuardianPushPermissionNotice } from '@/components/push/WardPushPermissionNotice';
 
 const cx = classNames.bind(styles);
-const EMPTY_VALUE = '-';
 
 const QUICK_LINKS = [
   { href: '/guardian/sos', icon: 'phone' as const, label: 'SOS 내역' },
@@ -254,7 +253,7 @@ export function GuardianDashboardContent() {
         <WardSelectorTabs
           wards={activeConnections.map(connection => ({
             wardId: connection.partnerUserId,
-            wardName: connection.partnerName || EMPTY_VALUE,
+            wardName: connection.partnerName,
             profileImage: connection.partnerProfileImage,
             wardRelation: connection.wardRelation,
             badgeCount: pendingByWard.get(connection.partnerUserId),
