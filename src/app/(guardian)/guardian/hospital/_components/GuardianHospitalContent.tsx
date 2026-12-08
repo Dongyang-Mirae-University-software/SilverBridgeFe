@@ -190,7 +190,8 @@ export function GuardianHospitalContent() {
         department: pick.department,
         reservationDate: date,
         reservationTime: time,
-        patientName: ward.partnerName,
+        // partnerName이 빈 문자열이면(QA CONN-A25) 병원에 빈 환자명이 그대로 전달되므로 화면에 보여준 이름과 같게 맞춘다
+        patientName: wardName,
         phone: patientPhone,
         birthDate,
         guardianName: guardian?.name,
