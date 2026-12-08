@@ -9,9 +9,8 @@ import { Icon } from '@/components/Icon';
 import type {
   GuardianDashboardMedicationSection,
   GuardianDashboardPendingActions,
-  GuardianDashboardResponse,
-  GuardianDashboardUnavailableSection,
 } from '@/service/interface/guardian/dashboard';
+import { isDashboardSectionUnavailable } from '@/utils/dashboard/guardianDashboard';
 import { medicationDisplayName } from '@/utils/medication/displayName';
 import { MoodFace } from '@/components/MoodFace';
 import { WardSelectorTabs } from '@/components/connections/WardSelectorTabs';
@@ -31,17 +30,6 @@ const QUICK_LINKS = [
   { href: '/guardian/wards', icon: 'users' as const, label: '연결된 가족' },
   { href: '/guardian/wards/register', icon: 'plus' as const, label: '가족 등록' },
 ];
-
-// 섹션이 null이거나 unavailable 배열에 올라 있으면 조회 실패로 본다(두 신호 중 하나라도 걸리면 불가)
-function isDashboardSectionUnavailable(
-  dashboard: GuardianDashboardResponse | null | undefined,
-  section: GuardianDashboardUnavailableSection,
-) {
-  if (!dashboard) return false;
-  const sectionValue =
-    section === 'anomalyDetection' ? dashboard.anomalyDetection : section === 'sos' ? dashboard.sos : dashboard.medication;
-  return sectionValue == null || (dashboard.unavailable?.includes(section) ?? false);
-}
 
 // "확인이 필요한 일 N건"을 누르면 무엇을 확인할지 목록을 열고, 줄마다 그 화면으로 간다(2026-11-26 초안).
 // 건수는 대시보드 응답 pendingActions(이상감지 판정·체크 안 된 약) 그대로 - 0건인 줄은 그리지 않는다
