@@ -70,6 +70,21 @@ function AttentionMenu({
     };
   }, [open]);
 
+  // 열려 있는 동안 창 크기·화면 회전이 바뀌면 펼침 방향을 다시 계산한다(모바일 회전 시 메뉴가 화면 밖으로 밀리는 것 방지)
+  useEffect(() => {
+    if (!open) return;
+    const recalc = () => {
+      const rect = wrapRef.current?.getBoundingClientRect();
+      if (rect) setAlignLeft(getAttentionMenuAlignLeft(rect.right, window.innerWidth));
+    };
+    window.addEventListener('resize', recalc);
+    window.addEventListener('orientationchange', recalc);
+    return () => {
+      window.removeEventListener('resize', recalc);
+      window.removeEventListener('orientationchange', recalc);
+    };
+  }, [open]);
+
   return (
     <div ref={wrapRef} className={cx('attentionWrap')}>
       <button
