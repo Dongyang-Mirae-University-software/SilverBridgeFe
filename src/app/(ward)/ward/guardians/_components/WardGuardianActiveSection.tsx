@@ -56,7 +56,7 @@ function WardDisconnectDialog({
         onKeyDown={onDialogKeyDown}
       >
         <h2 id="ward-disconnect-title" className={cx('modalTitle')}>
-          {guardian.partnerName} 님과 연결을 끊을까요?
+          {guardian.partnerName || '이름 확인 전'} 님과 연결을 끊을까요?
         </h2>
         <p className={cx('modalDesc')}>끊으면 SOS를 눌러도 이 분께 알림이 가지 않아요</p>
         <div className={cx('modalActions')}>
