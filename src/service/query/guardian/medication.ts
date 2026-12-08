@@ -83,7 +83,7 @@ export function useUpdateGuardianMedicationMutation() {
 export function useDeleteWardMedicationBatchMutation() {
   const invalidate = useInvalidateGuardianMedication();
   return useMutation({
-    mutationKey: ['guardian-medication-delete'],
+    mutationKey: ['guardian-medication-delete-batch'],
     mutationFn: ({ wardId, medicationIds }: { wardId: string; medicationIds: number[] }) =>
       deleteWardMedicationBatch(wardId, medicationIds),
     onSettled: () => invalidate(),
@@ -93,7 +93,7 @@ export function useDeleteWardMedicationBatchMutation() {
 export function useDeleteGuardianMedicationMutation() {
   const invalidate = useInvalidateGuardianMedication();
   return useMutation({
-    mutationKey: ['guardian-medication-delete'],
+    mutationKey: ['guardian-medication-delete-one'],
     mutationFn: (medicationId: number) => deleteGuardianMedication(medicationId),
     // 실패해도 다시 불러온다 - 다른 보호자가 그 사이 지웠다면 목록에서 빠진다(여러 개 삭제와 같게, 점검 L-2)
     onSettled: () => invalidate(),
